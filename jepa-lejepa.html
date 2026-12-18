@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JEPA and LeJEPA: a self-study paper</title>
+<meta name="claude:search" content="A long-form self-study paper on Joint-Embedding Predictive Architectures and LeJEPA, part of a personal website. A single reading page with numbered sections, comparison tables, equations, a code listing and a study plan. Navy and crimson article layout, light and dark.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;900&family=Red+Hat+Text:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+/* Layout idea: navy title band, then one 72ch reading column; crimson is the single accent. */
+:root{--bg:#f1f3f8;--paper:#fff;--ink:#10162a;--mute:#566079;--rule:#d5dae6;--band:#0b1f4b;--acc:#d10f58;--code:#eef1f7;
+--disp:"Red Hat Display",system-ui,sans-serif;--body:"Red Hat Text",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#070f26;--paper:#0f1a3a;--ink:#e8ebf5;--mute:#9aa3bd;--rule:#24305a;--acc:#ff4f8f;--code:#17224a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#070f26;--paper:#0f1a3a;--ink:#e8ebf5;--mute:#9aa3bd;--rule:#24305a;--acc:#ff4f8f;--code:#17224a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 var(--body);overflow-x:clip}
+h1,h2,h3{font-family:var(--disp);text-wrap:balance}
+a{color:var(--acc)}
+a:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:4px}
+.top{background:var(--band);color:#fff;padding:22px max(5vw,16px) clamp(32px,5vw,56px)}
+.top .in,main{max-width:780px;margin:0 auto}
+.top a{color:#cfd6ea;text-decoration:none;font-weight:500}
+.top a:hover{color:#fff}
+.kind{font:700 14px/1 var(--disp);letter-spacing:.12em;text-transform:uppercase;color:#ff9dc0;margin:clamp(28px,4vw,48px) 0 12px}
+.top h1{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:900;margin:0}
+.by{color:#cfd6ea;margin:14px 0 0}
+main{padding:8px max(5vw,16px) 72px}
+main h2{font-size:clamp(24px,3vw,30px);line-height:1.15;margin:44px 0 12px;padding-top:14px;border-top:2px solid var(--rule)}
+main h3{font-size:20px;margin:28px 0 8px}
+main p{margin:0 0 14px}
+main ul,main ol{margin:0 0 14px;padding-left:24px}
+main li{margin-bottom:6px}
+.tw{overflow-x:auto;margin:0 0 18px;background:var(--paper);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.45}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--rule);min-width:120px}
+th{font-family:var(--disp);font-weight:700}
+pre{background:var(--code);border-radius:8px;padding:16px;overflow-x:auto;font-size:14px;line-height:1.5;margin:0 0 18px}
+pre.math{text-align:center;font-size:16px;white-space:pre-wrap}
+footer{max-width:780px;margin:0 auto;padding:0 max(5vw,16px) 48px;color:var(--mute);font-size:15px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+<a href="index.html#writing">← Becky Soltanian</a>
+<p class="kind">Self-study paper · not peer-reviewed</p>
+<h1>JEPA and LeJEPA: a self-study paper</h1>
+<p class="by">Becky Soltanian · December 18, 2026</p>
+</div></header>
+<main>
+<h2>Summary</h2>
+<p>Joint-Embedding Predictive Architectures learn by predicting embeddings instead of pixels, and LeJEPA (November 2025) is the first version that prevents representation collapse with a single derived regularizer instead of training tricks.</p>
+<ul>
+<li><strong>The idea (2022):</strong> predict the representation of hidden or future data from visible data, so the model can ignore unpredictable detail.</li>
+<li><strong>The practice (2023–2026):</strong> I-JEPA, V-JEPA and V-JEPA 2 scaled this from images to a million hours of video and zero-shot robot planning, all relying on an EMA teacher.</li>
+<li><strong>The theory (2025):</strong> LeJEPA argues embeddings should follow an isotropic Gaussian and enforces it with SIGReg, a sliced characteristic-function test.</li>
+<li><strong>The spread (2026):</strong> the recipe now drives a 15M-parameter world model (LeWM), a video encoder (LeVJEPA) and an identifiability proof.</li>
+<li><strong>The pushback (late 2026):</strong> follow-up work finds that SIGReg does not fully enforce isotropy, that isotropy may be the wrong target, and that one-step latent prediction alone is not a world model.</li>
+</ul>
+<p>Sections 1–3 give background, 4–5 cover LeJEPA and its successors, 6 covers control, 7 the objections, and 8 a six-session study plan with exercises.</p>
+<h2>1. Why predict in latent space</h2>
+<p>A JEPA learns by predicting the <em>representation</em> of one part of the data from the representation of another part, so the loss lives in embedding space and never in pixel space.</p>
+<p>The idea comes from Yann LeCun’s 2022 position paper, <a href="https://openreview.net/forum?id=BZ5a1r-kVsf">A Path Towards Autonomous Machine Intelligence</a>. It contrasts three ways to learn from unlabeled data:</p>
+<div class="tw"><table>
+<tr><th>Family</th><th>What is compared</th><th>Typical examples</th><th>Main weakness</th></tr>
+<tr><td>Joint-embedding (invariance)</td><td>Embeddings of two augmented views, pulled together</td><td>SimCLR, BYOL, DINO, VICReg</td><td>Depends on hand-designed augmentations</td></tr>
+<tr><td>Generative (reconstruction)</td><td>Predicted pixels or tokens against the true ones</td><td>MAE, VideoMAE, diffusion, language models</td><td>Spends capacity on unpredictable low-level detail</td></tr>
+<tr><td>Joint-embedding predictive (JEPA)</td><td>A predicted embedding of the target against the target’s actual embedding</td><td>I-JEPA, V-JEPA, LeJEPA</td><td>Can collapse to a constant embedding</td></tr>
+</table></div>
+<p>Three parts make up a JEPA:</p>
+<ol>
+<li>A <strong>context encoder</strong> maps the visible input x to an embedding.</li>
+<li>A <strong>target encoder</strong> maps the hidden or future input y to an embedding.</li>
+<li>A <strong>predictor</strong> maps the context embedding, plus a conditioning variable such as mask position or an action, to a guess of the target embedding.</li>
+</ol>
+<pre class="math">\mathcal{L}_{\text{pred}} = \big\| \, g_\phi\big(f_\theta(x),\, z\big) - f_{\bar\theta}(y) \, \big\|^2</pre>
+<p>The argument for this design is that the encoder is free to drop what cannot be predicted (leaf texture, sensor noise) and keep what can (object identity, motion). The <a href="https://arxiv.org/abs/2301.08243">I-JEPA paper</a> frames this in energy-based terms: compatible pairs get low energy, incompatible pairs get high energy.</p>
+<p>For a world model, the conditioning variable is an action and y is the next observation. Planning then means searching over action sequences whose predicted embeddings land near a goal embedding.</p>
+<h2>2. The collapse problem</h2>
+<p>The prediction loss alone has a trivial minimum: if both encoders output the same constant vector for every input, the error is zero and the representation is useless. Every JEPA paper is, in part, an answer to this.</p>
+<p>Partial collapse is the subtler form. The embeddings vary, but only along a few directions, so most dimensions carry nothing.</p>
+<div class="tw"><table>
+<tr><th>Remedy</th><th>How it blocks collapse</th><th>Used by</th><th>Cost</th></tr>
+<tr><td>Negative pairs</td><td>Pushes embeddings of different inputs apart</td><td>SimCLR, MoCo, CLIP</td><td>Large batches or memory banks</td></tr>
+<tr><td>EMA teacher with stop-gradient</td><td>The target encoder is a slow moving average that receives no gradient</td><td>BYOL, DINO, I-JEPA, V-JEPA</td><td>Momentum schedule to tune; no proof it avoids collapse</td></tr>
+<tr><td>Variance and covariance penalties</td><td>Keeps each dimension’s variance up and decorrelates dimensions</td><td><a href="https://arxiv.org/abs/2105.04906">VICReg</a>, PLDM</td><td>Several loss weights; controls only second moments</td></tr>
+<tr><td>Frozen pretrained encoder</td><td>The encoder cannot move, so it cannot collapse</td><td>DINO-WM</td><td>No end-to-end learning</td></tr>
+<tr><td>Distribution matching</td><td>Forces the whole embedding distribution to a fixed target</td><td>LeJEPA (SIGReg)</td><td>One weight; quality depends on the test used</td></tr>
+</table></div>
+<p>Why the EMA route works at all was studied by <a href="https://arxiv.org/abs/2102.06810">Tian et al. (2021)</a>, and <a href="https://arxiv.org/abs/2312.04000">LiDAR</a> offers a rank-based score for judging representation quality without labels. LeJEPA’s starting claim is that all rows above the last are heuristics, and that the field needed a remedy derived from a stated goal.</p>
+<h2>3. The JEPA family before LeJEPA</h2>
+<p>From 2023 to 2026 the Meta FAIR line kept one recipe (masked prediction in latent space with an EMA target encoder) and scaled it from images to video to robot planning.</p>
+<div class="tw"><table>
+<tr><th>Model</th><th>Year</th><th>Input and prediction task</th><th>Headline result</th></tr>
+<tr><td><a href="https://arxiv.org/abs/2301.08243">I-JEPA</a></td><td>2023</td><td>Image; from one context block, predict the embeddings of several large target blocks</td><td>Semantic features with no hand-crafted augmentations</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2307.12698">MC-JEPA</a></td><td>2023</td><td>Video; optical flow and content features in one shared encoder</td><td>Motion and content learned jointly</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2404.08471">V-JEPA</a></td><td>2024</td><td>Video; predict masked space-time regions in feature space, trained on 2 million videos</td><td>ViT-H/16, frozen: 81.9% Kinetics-400, 72.2% Something-Something-v2, 77.9% ImageNet-1K</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2506.09985">V-JEPA 2</a></td><td>2025</td><td>Video; same objective on over 1 million hours of internet video</td><td>77.3 top-1 on Something-Something v2; 39.7 recall-at-5 on Epic-Kitchens-100</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2512.10942">VL-JEPA</a></td><td>2025</td><td>Vision and language; a JEPA in place of token-by-token text generation</td><td>A vision-language model built on latent prediction</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2603.14482">V-JEPA 2.1</a></td><td>2026</td><td>Image and video; adds a dense predictive loss and deep self-supervision</td><td>Dense features with spatial and temporal consistency</td></tr>
+</table></div>
+<p>Points to take from this table:</p>
+<ul>
+<li><strong>Masking is the design lever in I-JEPA.</strong> Target blocks must be large enough to be semantic, and the context block must be spatially spread out enough to be informative.</li>
+<li><strong>Latent prediction is label-efficient.</strong> V-JEPA reports that its gap over pixel-reconstruction models grows as labeled examples shrink.</li>
+<li><strong>V-JEPA 2 is the first of the line with a control result</strong> (section 6).</li>
+<li><strong>All of these rely on an EMA target encoder.</strong> None has a proof that collapse is excluded; they work because the recipe was tuned until it did.</li>
+</ul>
+<p>JEPA variants now exist well outside vision, for example <a href="https://arxiv.org/abs/2602.17162">JEPA-DNA</a> for genomics, <a href="https://arxiv.org/abs/2610.08400">Atom-JEPA</a> for 3D atomistic systems and <a href="https://arxiv.org/abs/2610.05731">T-JEPA</a> for remote sensing. The <a href="https://github.com/AbdelStark/awesome-jepa">awesome-jepa list</a> tracks them.</p>
+<h2>4. LeJEPA</h2>
+<p><a href="https://arxiv.org/abs/2511.08544">LeJEPA</a> (Balestriero and LeCun, November 2025) replaces the EMA teacher, stop-gradient and schedulers with one regularizer that pushes the embedding distribution toward an isotropic Gaussian. The name stands for Latent-Euclidean JEPA.</p>
+<h3>4.1 Why an isotropic Gaussian</h3>
+<p>The paper asks which embedding distribution minimizes the risk of a downstream probe when the downstream task is unknown.</p>
+<ul>
+<li><strong>Linear probes.</strong> With total variance held fixed, an anisotropic covariance raises the bias of a regularized linear probe on some task (Lemma 1) and raises the variance of the unregularized estimator (Lemma 2).</li>
+<li><strong>Nonlinear probes.</strong> For k-nearest-neighbour and kernel regression, the isotropic Gaussian uniquely minimizes the integrated squared bias among distributions under a scalar covariance constraint (Theorem 1).</li>
+</ul>
+<p>The conclusion is a target: embeddings should be distributed as N(0, I).</p>
+<h3>4.2 SIGReg: how to hit that target cheaply</h3>
+<p>Sketched Isotropic Gaussian Regularization turns distribution matching into a statistical test.</p>
+<ol>
+<li><strong>Slice.</strong> Draw M random unit directions and project the batch of embeddings onto each. By the Cramér–Wold theorem, a distribution is N(0, I) exactly when every one-dimensional projection is N(0, 1).</li>
+<li><strong>Test each slice.</strong> Compare the empirical characteristic function of the projected batch with that of a standard normal (the Epps–Pulley test), under a Gaussian weight.</li>
+<li><strong>Average</strong> the statistic over directions.</li>
+</ol>
+<pre class="math">\phi_N(t) = \frac{1}{N}\sum_{n=1}^{N} e^{\,i t\, u^\top z_n}, \qquad
+T(u) = N \int w(t)\,\big|\phi_N(t) - e^{-t^2/2}\big|^2\,dt, \qquad
+\mathrm{SIGReg}(Z) = \frac{1}{M}\sum_{m=1}^{M} T(u_m)</pre>
+<p>The integral is computed by trapezoidal quadrature on a small grid; the <a href="https://rezabyt.github.io/blogposts/sigreg-tutorial.html">SIGReg tutorial</a> cites 17 knots on [−5, 5] for the LeJEPA reference and M = 1024 directions in LeWorldModel. Cost is linear in batch size and embedding dimension, and directions are re-sampled every step.</p>
+<h3>4.3 The full objective</h3>
+<pre class="math">\mathcal{L}_{\text{LeJEPA}} = (1-\lambda)\,\mathcal{L}_{\text{pred}} + \lambda\,\mathrm{SIGReg}(Z)</pre>
+<p>The prediction term pulls the embeddings of different views of the same image together. There is one encoder, no teacher, and in the image setting no predictor network, since SIGReg alone prevents collapse. The single trade-off weight λ is the only loss hyperparameter.</p>
+<h3>4.4 What the paper reports</h3>
+<div class="tw"><table>
+<tr><th>Claim</th><th>Evidence in the paper</th></tr>
+<tr><td>Scale and breadth</td><td>10+ datasets, 60+ architectures (ResNets, ConvNeXts, ViTs), stable up to a 1.8B-parameter ViT-g</td></tr>
+<tr><td>ImageNet-1K, frozen backbone, linear probe</td><td>79% with ViT-H/14</td></tr>
+<tr><td>Training loss tracks downstream accuracy</td><td>94.52% Spearman correlation for ViT-Base on ImageNet-1K, which allows model selection without labels</td></tr>
+<tr><td>In-domain pretraining beats transfer from frontier models</td><td>On Galaxy10, small in-domain LeJEPA models outperform DINOv2 and DINOv3 transfer</td></tr>
+<tr><td>Simplicity</td><td>About 50 lines of code; <a href="https://github.com/rbalestr-lab/lejepa">official repository</a></td></tr>
+</table></div>
+<p>Read the 79% in context: it is well below the best DINO-family linear-probe numbers at similar model size. The paper’s case rests on stability, simplicity and theory, not on a new accuracy record.</p>
+<h2>5. After LeJEPA</h2>
+<p>Within a year the SIGReg recipe moved from images to world models, video and theory, and the first serious objections appeared (section 7).</p>
+<div class="tw"><table>
+<tr><th>Paper</th><th>Date</th><th>What it adds</th></tr>
+<tr><td><a href="https://arxiv.org/abs/2603.19312">LeWorldModel (LeWM)</a>, Maes et al.</td><td>Mar 2026</td><td>Action-conditioned world model trained end to end from pixels with two loss terms: next-embedding prediction plus SIGReg</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2605.26379">When Does LeJEPA Learn a World Model?</a>, Klindt, LeCun, Balestriero</td><td>May 2026</td><td>Proof that LeJEPA recovers the world’s latent variables up to a rotation when those latents are Gaussian, and that the Gaussian is the only case where this holds</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2607.26924">Temporally Centered SIGReg</a>, Liu et al.</td><td>Jul 2026</td><td>Applies SIGReg to temporally centered residuals instead of the whole latent; average LIBERO success rises from 63.6% to 83.8%</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2608.27395">LeVJEPA</a>, Kuhn et al.</td><td>Aug 2026</td><td>First video encoder under the LeJEPA objective; matches or beats V-JEPA 2 at 5.6 to 20.8 times less pretraining compute at matched epochs</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2609.34085">AD-E2E-JEPA</a>, Zhu et al.</td><td>Sep 2026</td><td>SIGReg-regularized projector on patch embeddings for end-to-end driving; 100 times faster inference with planning performance retained</td></tr>
+</table></div>
+<h3>LeWorldModel in detail</h3>
+<ul>
+<li><strong>Loss:</strong> prediction error plus λ times SIGReg, with λ = 0.1 and 1024 projections. No stop-gradient and no EMA.</li>
+<li><strong>Size:</strong> a ViT-tiny encoder (about 5M parameters) and a 6-layer transformer predictor (about 10M); each frame becomes one 192-dimensional vector.</li>
+<li><strong>Planning:</strong> the cross-entropy method searches action sequences whose predicted final latent is closest to the goal embedding, inside a model-predictive control loop.</li>
+<li><strong>Results:</strong> 18% higher success than PLDM on Push-T; up to 48 times faster planning than foundation-model world models. DINO-WM is slightly ahead on OGBench-Cube, and both baselines beat LeWM on Two-Room.</li>
+<li><strong>Limits the authors state:</strong> short planning horizons, a need for offline data with good coverage, and trouble matching a high-dimensional Gaussian in low-diversity environments.</li>
+</ul>
+<h3>The identifiability result in detail</h3>
+<p>The setting: latent variables with independent components evolve as z’ = m(z) + noise under a stationary transition, and are observed through an unknown nonlinear mixing. If the latents are Gaussian, any encoder that satisfies the Gaussian constraint and minimizes alignment equals the true latents up to an orthogonal matrix. A further theorem argues this is enough for optimal planning when costs are rotation-invariant. Experiments hold linear recovery above R² = 0.999 from 2 to 1024 latent dimensions.</p>
+<h3>Tooling</h3>
+<p>LeJEPA and SIGReg are implemented in stable-pretraining and LightlySSL, and <a href="https://arxiv.org/abs/2605.21800">stable-worldmodel</a> packages environments, planners and baselines including LeWM.</p>
+<h2>6. JEPA in robotics and planning</h2>
+<p>Two routes to control exist today: post-train an action-conditioned predictor on top of a large frozen video encoder, or train a small world model end to end with SIGReg.</p>
+<div class="tw"><table>
+<tr><th>Work</th><th>Route</th><th>Result</th></tr>
+<tr><td><a href="https://arxiv.org/abs/2506.09985">V-JEPA 2-AC</a></td><td>Frozen V-JEPA 2 encoder, action-conditioned predictor post-trained on under 62 hours of unlabeled DROID robot video</td><td>Zero-shot pick-and-place with image goals on Franka arms in two labs, with no data from those robots and no reward</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2512.24497">JEPA-WM study</a>, Terver et al.</td><td>Ablates architecture, objective and planner for JEPA world models</td><td>A combined model that beats DINO-WM and V-JEPA 2-AC on navigation and manipulation</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2603.19312">LeWM</a></td><td>End to end from pixels, about 15M parameters, one GPU</td><td>Competitive on Push-T, OGBench-Cube, Reacher; full planning in under one second</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2607.26924">TC-LeWM</a></td><td>LeWM features feeding a downstream policy on LIBERO</td><td>Outperforms Diffusion Policy trained from scratch and pretrained OpenVLA, without external pretraining</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2602.10098">VLA-JEPA</a></td><td>JEPA pretraining for a vision-language-action policy: the student sees only the current frame, future frames are latent targets; then action-head fine-tuning</td><td>Gains in generalization and robustness on LIBERO, LIBERO-Plus, SimplerEnv and real manipulation</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2609.34085">AD-E2E-JEPA</a></td><td>Driving; goal-conditioned zero-shot planning with no trained policy</td><td>Reaches goals 20 m away with 2.8 m average displacement at 8,192 candidates; 67.3 / 72.9 EPDMS on NAVSIMv2</td></tr>
+</table></div>
+<p>Two observations matter for anyone building small VLA or driving models:</p>
+<ul>
+<li><strong>Raw SIGReg features plan well but can feed a policy badly.</strong> TC-LeWM traces this to variance being pulled toward the temporally persistent part of the latent, which suppresses gripper dynamics.</li>
+<li><strong>The physical probing is mixed.</strong> LeWM encodes agent location better than DINO-WM but block location and angle worse, which the authors attribute partly to DINO’s far larger pretraining data.</li>
+</ul>
+<h2>7. Critiques and open questions</h2>
+<p>The strongest objections target the two things LeJEPA is proudest of: that SIGReg enforces the Gaussian, and that the Gaussian is the right target.</p>
+<div class="tw"><table>
+<tr><th>Objection</th><th>Source</th><th>Substance</th></tr>
+<tr><td>SIGReg is weak, and the target is too strict</td><td><a href="https://arxiv.org/abs/2611.31216">Das and Chaudhari, Nov 2026</a></td><td>LeJEPA features are measurably not isotropic, and SIGReg stays small on rank-collapsed embeddings. The alignment term couples feature magnitude and direction, which conflicts with isotropy. Their PolarReg constrains only the marginals of magnitude and direction, and matches LeJEPA on ImageNet-1K in 4.7 times fewer epochs with 1.8 points higher final accuracy</td></tr>
+<tr><td>One-step latent prediction is not a world model</td><td><a href="https://arxiv.org/abs/2609.36227">Wang, Cai and Hong, Sep 2026</a></td><td>One-step regression learns a conditional mean, not a transition kernel, so open-loop error grows with horizon even when the one-step fit is exact. The isotropy penalty depends only on the embedding marginal and does not shape the dynamics</td></tr>
+<tr><td>One Gaussian compresses multi-task structure</td><td><a href="https://arxiv.org/abs/2607.26924">Liu et al., Jul 2026</a></td><td>Marginal SIGReg suppresses the residual variation a policy needs; centering in time before regularizing fixes it</td></tr>
+<tr><td>The guarantees hold at the population optimum</td><td><a href="https://rezabyt.github.io/blogposts/sigreg-tutorial.html">SIGReg tutorial</a></td><td>The anti-collapse proof assumes exact integrals, all directions and infinite samples. Finite batches leave a loss floor of order 1/N, and random slicing adds variance</td></tr>
+<tr><td>The identifiability theorem needs a specific world</td><td><a href="https://arxiv.org/abs/2605.26379">Klindt et al.</a></td><td>Independent Gaussian latents with stationary additive-noise transitions. Real environments with contacts, mode switches or heavy tails fall outside it</td></tr>
+<tr><td>Low-diversity data</td><td><a href="https://arxiv.org/abs/2603.19312">LeWM</a></td><td>A high-dimensional Gaussian prior is hard to match in simple environments such as Two-Room, and performance drops</td></tr>
+</table></div>
+<p>Older analyses still apply. <a href="https://arxiv.org/abs/2211.10831">Sobal et al. (2022)</a> show JEPAs favour slowly varying features, which is helpful for semantics and harmful when a fixed background is the slowest thing in the scene.</p>
+<p>Open questions worth holding while reading:</p>
+<ul>
+<li>Is the Gaussian target doing the work, or would any full-rank target do? The PolarReg result suggests the second.</li>
+<li>How should a JEPA represent uncertainty over futures when its predictor outputs a single point?</li>
+<li>Does SIGReg scale to language, audio and multimodal data? Published evidence is mainly visual.</li>
+<li>For long-horizon planning, is the fix hierarchy, multi-step training losses, or a history window?</li>
+</ul>
+<h2>8. Study plan</h2>
+<p>Six sessions take a reader with ML engineering experience from the idea to a working SIGReg world model.</p>
+<div class="tw"><table>
+<tr><th>Session</th><th>Read</th><th>Do</th></tr>
+<tr><td>1. The idea</td><td>LeCun 2022, sections on JEPA and energy-based models; I-JEPA sections 1–3</td><td>Draw the three architectures from section 1 from memory</td></tr>
+<tr><td>2. Collapse</td><td>VICReg; Tian et al. 2021</td><td>Train a two-view linear encoder on synthetic data with prediction loss only and watch the embedding rank fall</td></tr>
+<tr><td>3. Video and scale</td><td>V-JEPA; V-JEPA 2 sections on pretraining and V-JEPA 2-AC</td><td>Run a frozen V-JEPA 2 checkpoint on a short clip and plot the PCA of patch features</td></tr>
+<tr><td>4. LeJEPA</td><td>LeJEPA sections 3–5; the SIGReg tutorial</td><td>Implement SIGReg in about 30 lines of PyTorch and add it to the session 2 toy; confirm the rank recovers</td></tr>
+<tr><td>5. World models</td><td>LeWM; Klindt et al. sections 3 and 5</td><td>Train LeWM on Push-T from the official repository; plan with the cross-entropy method</td></tr>
+<tr><td>6. Stress test</td><td>Das and Chaudhari; Wang et al.; TC-SIGReg</td><td>Measure isotropy of your session 5 latents (eigenvalue spectrum of the covariance) and the open-loop error at 1, 4 and 16 steps</td></tr>
+</table></div>
+<h3>Self-check questions</h3>
+<ol>
+<li>Why does predicting in latent space make collapse possible when pixel reconstruction does not?</li>
+<li>What does the EMA target encoder do, and why is “it works” not a proof?</li>
+<li>State the Cramér–Wold theorem and explain why it lets a D-dimensional test become many one-dimensional tests.</li>
+<li>Why does SIGReg compare characteristic functions instead of matching mean and covariance, as VICReg does?</li>
+<li>LeJEPA has no predictor network for images, but LeWM has one. What changed?</li>
+<li>In the identifiability theorem, which assumption would a robot arm making contact with a table violate?</li>
+<li>A latent with exact one-step prediction still drifts over 16 steps. Give the reason in one sentence.</li>
+<li>A policy trained on raw LeWM features underperforms. What does temporal centering change about where the variance goes?</li>
+</ol>
+<h3>Sketch for session 4</h3>
+<pre><code>import torch
+
+def sigreg(z, num_dirs=1024, knots=17, t_max=5.0):
+    # z: (N, D) batch of embeddings
+    N, D = z.shape
+    u = torch.randn(D, num_dirs, device=z.device)
+    u = u / u.norm(dim=0, keepdim=True)          # unit directions
+    p = z @ u                                     # (N, M) projections
+    t = torch.linspace(-t_max, t_max, knots, device=z.device)
+    x = p.unsqueeze(-1) * t                       # (N, M, K)
+    re, im = x.cos().mean(0), x.sin().mean(0)     # empirical char. function
+    target = torch.exp(-0.5 * t**2)               # N(0,1) char. function
+    err = ((re - target) ** 2 + im ** 2) * target # Gaussian window
+    return N * torch.trapz(err, t, dim=-1).mean()</code></pre>
+<p>This follows the construction in section 4.2 and is a study aid, not the official code; check it against the <a href="https://github.com/rbalestr-lab/lejepa">LeJEPA repository</a> before relying on it.</p>
+<h2>Sources</h2>
+<p>Figures in this paper come from the abstracts and pages below, opened in December 2026. Preprint numbers can change between versions.</p>
+<p><strong>Foundations</strong></p>
+<ul>
+<li>Y. LeCun, <a href="https://openreview.net/forum?id=BZ5a1r-kVsf">A Path Towards Autonomous Machine Intelligence</a>, 2022</li>
+<li>A. Bardes, J. Ponce, Y. LeCun, <a href="https://arxiv.org/abs/2105.04906">VICReg</a>, 2021</li>
+<li>Y. Tian et al., <a href="https://arxiv.org/abs/2102.06810">Understanding Self-Supervised Learning Dynamics without Contrastive Pairs</a>, 2021</li>
+<li>V. Sobal et al., <a href="https://arxiv.org/abs/2211.10831">Joint Embedding Predictive Architectures Focus on Slow Features</a>, 2022</li>
+</ul>
+<p><strong>JEPA family</strong></p>
+<ul>
+<li>M. Assran et al., <a href="https://arxiv.org/abs/2301.08243">I-JEPA</a>, 2023</li>
+<li>A. Bardes, J. Ponce, Y. LeCun, <a href="https://arxiv.org/abs/2307.12698">MC-JEPA</a>, 2023</li>
+<li>A. Bardes et al., <a href="https://arxiv.org/abs/2404.08471">V-JEPA: Revisiting Feature Prediction for Learning Visual Representations from Video</a>, 2024</li>
+<li>M. Assran et al., <a href="https://arxiv.org/abs/2506.09985">V-JEPA 2</a>, 2025</li>
+<li><a href="https://arxiv.org/abs/2512.10942">VL-JEPA</a>, 2025</li>
+<li>L. Mur-Labadia et al., <a href="https://arxiv.org/abs/2603.14482">V-JEPA 2.1</a>, 2026</li>
+</ul>
+<p><strong>LeJEPA line</strong></p>
+<ul>
+<li>R. Balestriero, Y. LeCun, <a href="https://arxiv.org/abs/2511.08544">LeJEPA</a>, 2025; <a href="https://arxiv.org/html/2511.08544v3">full text</a>; <a href="https://github.com/rbalestr-lab/lejepa">code</a></li>
+<li>L. Maes et al., <a href="https://arxiv.org/abs/2603.19312">LeWorldModel</a>, 2026</li>
+<li>D. Klindt, Y. LeCun, R. Balestriero, <a href="https://arxiv.org/abs/2605.26379">When Does LeJEPA Learn a World Model?</a>, 2026; <a href="https://klindtlab.github.io/lejepa-identifiability/">project page</a></li>
+<li>C. Liu et al., <a href="https://arxiv.org/abs/2607.26924">Temporally Centered SIGReg</a>, 2026</li>
+<li>L. Kuhn et al., <a href="https://arxiv.org/abs/2608.27395">LeVJEPA</a>, 2026</li>
+<li>L. Maes et al., <a href="https://arxiv.org/abs/2605.21800">stable-worldmodel</a>, 2026</li>
+</ul>
+<p><strong>Robotics and driving</strong></p>
+<ul>
+<li>B. Terver et al., <a href="https://arxiv.org/abs/2512.24497">What Drives Success in Physical Planning with Joint-Embedding Predictive World Models?</a>, 2025</li>
+<li>J. Sun et al., <a href="https://arxiv.org/abs/2602.10098">VLA-JEPA</a>, 2026</li>
+<li>H. Zhu et al., <a href="https://arxiv.org/abs/2609.34085">AD-E2E-JEPA</a>, 2026</li>
+</ul>
+<p><strong>Critiques</strong></p>
+<ul>
+<li>R. Das, P. Chaudhari, <a href="https://arxiv.org/abs/2611.31216">LeJEPA Features Are Not Isotropic, and Should Not Be</a>, 2026</li>
+<li>S. Wang, Z. Cai, Y. Hong, <a href="https://arxiv.org/abs/2609.36227">One-Step Next-Latent Prediction Is Not a World Model</a>, 2026</li>
+</ul>
+<p><strong>Secondary guides</strong></p>
+<ul>
+<li><a href="https://rezabyt.github.io/blogposts/sigreg-tutorial.html">SIGReg from First Principles</a></li>
+<li><a href="https://www.turingpost.com/p/lejepa">Turing Post: LeJEPA</a></li>
+<li><a href="https://github.com/AbdelStark/awesome-jepa">awesome-jepa</a></li>
+</ul>
+</main>
+<footer>© 2026 Baharak (Becky) Soltanian · <a href="index.html">Home</a></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+if(window.katex)document.querySelectorAll("pre.math").forEach(p=>{try{const d=document.createElement("div");d.className="tw";d.style.cssText="padding:16px;text-align:center";katex.render(p.textContent,d,{displayMode:true,throwOnError:true});p.replaceWith(d)}catch(e){}});
+</script>
+</body>
+</html>
