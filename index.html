@@ -1,235 +1,250 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Becky Soltanian</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Becky Soltanian — physical AI, vision-language-action models, and computer vision.">
+<meta name="claude:search" content="Personal website of a principal AI engineer working on robot learning and autonomous-vehicle perception. One scrolling page with a hero, an about section with three focus areas, selected work, a career timeline, publications, patents, education and contact details. Navy and crimson portfolio site, light and dark.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;900&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* Layout: single reading column; hero name wrapped in a detection box; projects as an annotated list */
-:root {
-  --bg: #F2F4F8;
-  --surface: #FFFFFF;
-  --ink: #141821;
-  --muted: #5B6475;
-  --line: #D9DEE8;
-  --box: #2B5BE8;      /* annotation blue */
-  --point: #E8462B;    /* keypoint red */
-  --display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
-  --body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0F1219; --surface: #171B25; --ink: #E9ECF3; --muted: #9AA3B5;
-    --line: #2A3141; --box: #6B8FFF; --point: #FF7558; color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0F1219; --surface: #171B25; --ink: #E9ECF3; --muted: #9AA3B5;
-  --line: #2A3141; --box: #6B8FFF; --point: #FF7558; color-scheme: dark;
-}
-
-* { box-sizing: border-box; }
-body { margin: 0;
-  background: var(--bg); color: var(--ink);
-  font: 400 1rem/1.6 var(--body);
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-}
-.wrap { max-width: 860px; margin: 0 auto; padding-block: 56px 72px; display: grid; gap: 72px; }
-a { color: inherit; }
-a:focus-visible { outline: 2px solid var(--box); outline-offset: 3px; border-radius: 2px; }
-
-/* header */
-.top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
-  font: 500 .8rem/1 var(--mono); letter-spacing: .04em; color: var(--muted); }
-.top nav { display: flex; gap: 20px; }
-.top a { text-decoration: none; }
-.top a:hover { color: var(--ink); }
-
-/* hero */
-.hero { display: grid; gap: 28px; }
-.target { position: relative; justify-self: start; padding: 14px 18px 10px; max-width: 100%; }
-.target h1 {
-  margin: 0; font: 700 clamp(2.6rem, 9vw, 5.2rem)/0.95 var(--display);
-  letter-spacing: -0.03em; text-wrap: balance;
-}
-.bbox { position: absolute; inset: 0; border: 2px solid var(--box); pointer-events: none; }
-.bbox::before, .bbox::after { content: ""; position: absolute; width: 10px; height: 10px; border: 2px solid var(--box); background: var(--bg); }
-.bbox::before { left: -6px; bottom: -6px; }
-.bbox::after { right: -6px; top: -6px; }
-.bbox-label {
-  position: absolute; left: -2px; bottom: 100%;
-  background: var(--box); color: var(--bg);
-  font: 500 .75rem/1 var(--mono); padding: 5px 8px; white-space: nowrap;
-}
-.kp { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: var(--point);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--point) 25%, transparent); }
-.kp.a { right: 18%; top: -5px; }
-.kp.b { left: 38%; bottom: -5px; }
-
-.lede { margin: 0; max-width: 60ch; font-size: 1.15rem; color: var(--muted); }
-.lede strong { color: var(--ink); font-weight: 500; }
-.stack { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.stack li { font: 400 .78rem/1 var(--mono); padding: 7px 10px; border: 1px solid var(--line); border-radius: 3px; color: var(--muted); }
-
-/* sections */
-section { display: grid; gap: 20px; }
-.h2 { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
-.h2 h2 { margin: 0; font: 700 1.5rem/1.2 var(--display); letter-spacing: -0.01em; }
-.h2 span { font: 400 .78rem/1 var(--mono); color: var(--muted); }
-
-/* project list */
-.projects { list-style: none; margin: 0; padding: 0; display: grid; }
-.proj { display: grid; grid-template-columns: 170px 1fr; gap: 8px 28px; padding-block: 22px; border-bottom: 1px solid var(--line); }
-.proj:last-child { border-bottom: 0; }
-.task { font: 500 .75rem/1.4 var(--mono); color: var(--box); padding-top: 6px; }
-.task em { display: block; font-style: normal; color: var(--muted); font-weight: 400; }
-.proj-body { min-width: 0; display: grid; gap: 8px; }
-.proj h3 { margin: 0; font: 700 1.2rem/1.3 var(--display); }
-.proj h3 a { text-decoration: none; background-image: linear-gradient(var(--box), var(--box)); background-size: 0 2px; background-repeat: no-repeat; background-position: 0 100%; transition: background-size .25s; }
-.proj h3 a:hover, .proj h3 a:focus-visible { background-size: 100% 2px; }
-.proj p { margin: 0; color: var(--muted); max-width: 62ch; }
-.tags { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 400 .75rem/1.4 var(--mono); color: var(--muted); }
-.stars { color: var(--point); }
-
-/* earlier work */
-.earlier { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 18px 20px; display: grid; gap: 6px; align-content: start; }
-.card h3 { margin: 0; font: 500 1rem/1.3 var(--body); }
-.card p { margin: 0; color: var(--muted); font-size: .92rem; }
-.card a { font: 400 .78rem/1.4 var(--mono); color: var(--box); }
-
-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font: 400 .78rem/1.4 var(--mono); color: var(--muted); border-top: 1px solid var(--line); padding-top: 20px; }
-
-@media (max-width: 600px) {
-  .wrap { padding-block: 32px 56px; gap: 56px; }
-  .proj { grid-template-columns: 1fr; }
-  .task { padding-top: 0; }
-  .task em { display: inline; margin-left: 8px; }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .bbox { animation: draw .9s cubic-bezier(.2,.7,.2,1) both .15s; }
-  .bbox-label { animation: fade .3s ease both .9s; }
-  .kp { animation: fade .3s ease both 1.05s; }
-  @keyframes draw { from { clip-path: inset(0 100% 100% 0); } to { clip-path: inset(-12px -12px -12px -12px); } }
-  @keyframes fade { from { opacity: .0; transform: scale(.6); } to { opacity: 1; transform: none; } }
-}
+/* Layout idea: navy band hero with a LiDAR-sweep graphic, then left-aligned sections on a 1080px column; crimson is the single accent. */
+:root{--bg:#f1f3f8;--paper:#fff;--ink:#10162a;--mute:#566079;--rule:#d5dae6;--band:#0b1f4b;--acc:#d10f58;--soft:#fde3ee;
+--disp:"Red Hat Display",system-ui,sans-serif;--body:"Red Hat Text",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#070f26;--paper:#0f1a3a;--ink:#e8ebf5;--mute:#9aa3bd;--rule:#24305a;--band:#0b1f4b;--acc:#ff4f8f;--soft:#3a0f26}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#070f26;--paper:#0f1a3a;--ink:#e8ebf5;--mute:#9aa3bd;--rule:#24305a;--band:#0b1f4b;--acc:#ff4f8f;--soft:#3a0f26}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--body);overflow-x:clip}
+h1,h2,h3{font-family:var(--disp);margin:0;text-wrap:balance}
+a{color:inherit}
+a:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(5vw,16px)}
+section{padding:clamp(48px,7vw,88px) 0 0}
+.eyebrow{font:700 14px/1 var(--disp);letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin:0 0 12px}
+h2{font-size:clamp(28px,3.6vw,40px);line-height:1.1;font-weight:700;margin-bottom:24px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 
+<style>
+.top{background:var(--band);color:#fff}
+nav{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;justify-content:space-between;padding:18px 0}
+nav .me{font:700 20px/1 var(--disp);text-decoration:none}
+nav ul{list-style:none;display:flex;flex-wrap:wrap;gap:4px 22px;margin:0;padding:0}
+nav ul a{text-decoration:none;color:#cfd6ea;font-weight:500;padding:8px 0;display:block}
+nav ul a:hover{color:#fff}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:40px;align-items:center;padding:clamp(28px,5vw,64px) 0 clamp(44px,6vw,80px)}
+.hero h1{font-size:clamp(36px,5.6vw,64px);line-height:1.02;font-weight:900}
+.hero h1 em{font-style:normal;color:#ff6fa3}
+.hero p{color:#cfd6ea;max-width:58ch;margin:20px 0 0;font-size:18px}
+.role{font:500 16px/1.3 var(--disp);color:#ff9dc0;margin:0 0 16px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:8px;font-weight:700;text-decoration:none;border:1px solid #4b5f94;color:#fff}
+.btn.pri{background:#e0115f;border-color:#e0115f}
+.btn:hover{border-color:#fff}
+.links{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:22px;font-size:15px;color:#cfd6ea}
+.scan{width:100%;max-width:340px;height:auto;aspect-ratio:1;object-fit:cover;justify-self:center;border-radius:50%;border:4px solid #e0115f;box-shadow:0 0 0 8px #16306e}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.scan{max-width:200px;justify-self:start;order:-1}}
+</style>
+<header class="top" id="top">
 <div class="wrap">
-  <header class="top">
-    <span>baharaks.github.io</span>
-    <nav>
-      <a href="#projects">Projects</a>
-      <a href="#earlier">Earlier work</a>
-      <a href="https://github.com/baharaks" target="_blank" rel="noopener">GitHub ↗</a>
-    </nav>
-  </header>
-
-  <div class="hero">
-    <div class="target">
-      <h1>Becky<br>Soltanian</h1>
-      <div class="bbox" aria-hidden="true"><span class="bbox-label">physical_ai 0.98</span></div>
-      <span class="kp a" aria-hidden="true"></span>
-      <span class="kp b" aria-hidden="true"></span>
-    </div>
-    <p class="lede">I work on <strong>physical AI</strong>, specifically <strong>vision-language-action (VLA) models</strong>: models that take what a robot sees and an instruction in plain language, and output the actions to carry it out. My background is in computer vision: segmentation, keypoint detection, image restoration, and efficient fine-tuning of large models. Most of my work is in Python and PyTorch.</p>
-    <ul class="stack" aria-label="Tools">
-      <li>VLA models</li><li>Robot learning</li><li>Python</li><li>PyTorch</li><li>Segment Anything</li><li>GANs</li><li>Hugging Face</li><li>PEFT / QLoRA</li><li>Roboflow</li><li>R</li><li>MATLAB</li><li>C++</li>
-    </ul>
-  </div>
-
-  <section id="projects">
-    <div class="h2"><h2>Projects</h2><span>7 selected</span></div>
-    <ul class="projects">
-      <li class="proj">
-        <div class="task">segmentation<em>Meta SAM</em></div>
-        <div class="proj-body">
-          <h3><a href="https://github.com/baharaks/SAM_transfer_learning" target="_blank" rel="noopener">Solar panel segmentation with SAM</a></h3>
-          <p>Fine-tunes Meta's Segment Anything Model on solar panel imagery for segmentation and defect detection, with automatic mask generation and a Roboflow data pipeline.</p>
-          <div class="tags"><span>Python</span><span>PyTorch</span><span>transfer learning</span></div>
-        </div>
-      </li>
-      <li class="proj">
-        <div class="task">keypoints<em>regression</em></div>
-        <div class="proj-body">
-          <h3><a href="https://github.com/baharaks/pizza_keypoint_detection" target="_blank" rel="noopener">Pizza keypoint detection</a></h3>
-          <p>A PyTorch training framework for keypoint detection: custom dataset and transforms, model definition, training loop with early stopping, and evaluation.</p>
-          <div class="tags"><span>Python</span><span>PyTorch</span></div>
-        </div>
-      </li>
-      <li class="proj">
-        <div class="task">restoration<em>GAN</em></div>
-        <div class="proj-body">
-          <h3><a href="https://github.com/baharaks/denoise_gan" target="_blank" rel="noopener">Image denoising GAN</a></h3>
-          <p>A generator and discriminator trained adversarially to remove noise from images, with scripts for data preparation, training, and prediction with evaluation metrics.</p>
-          <div class="tags"><span>Python</span><span>PyTorch</span><span>torchvision</span></div>
-        </div>
-      </li>
-      <li class="proj">
-        <div class="task">classification<em>aerial imagery</em></div>
-        <div class="proj-body">
-          <h3><a href="https://github.com/baharaks/roof_top_classification" target="_blank" rel="noopener">Rooftop classification</a></h3>
-          <p>Classifies rooftops from overhead imagery.</p>
-          <div class="tags"><span>Python</span><span class="stars">★ 1</span></div>
-        </div>
-      </li>
-      <li class="proj">
-        <div class="task">nlp<em>efficient fine-tuning</em></div>
-        <div class="proj-body">
-          <h3><a href="https://github.com/baharaks/tinybert_qlora" target="_blank" rel="noopener">TinyBERT with QLoRA</a></h3>
-          <p>Fine-tunes TinyBERT using quantized low-rank adaptation through PEFT, built on Transformers and Datasets.</p>
-          <div class="tags"><span>Python</span><span>transformers</span><span>peft</span></div>
-        </div>
-      </li>
-      <li class="proj">
-        <div class="task">study guide<em>perception</em></div>
-        <div class="proj-body">
-          <h3><a href="https://github.com/baharaks/interview-question-for-perception" target="_blank" rel="noopener">Perception interview questions</a></h3>
-          <p>Notebooks working through interview questions for perception and computer vision roles.</p>
-          <div class="tags"><span>Jupyter</span><span class="stars">★ 7</span></div>
-        </div>
-      </li>
-      <li class="proj">
-        <div class="task">source separation<em>audio</em></div>
-        <div class="proj-body">
-          <h3><a href="https://github.com/baharaks/ICA_Audio" target="_blank" rel="noopener">Cocktail party problem</a></h3>
-          <p>Separates two mixed microphone recordings into their original voices using singular value decomposition, combining R for the math and MATLAB for playback.</p>
-          <div class="tags"><span>R</span><span>MATLAB</span><span class="stars">★ 1</span></div>
-        </div>
-      </li>
-    </ul>
-  </section>
-
-  <section id="earlier">
-    <div class="h2"><h2>Earlier work</h2><span>coursework</span></div>
-    <div class="earlier">
-      <div class="card">
-        <h3>Stanford Machine Learning (Coursera)</h3>
-        <p>Completed exercises 1–8 in MATLAB: regression, neural networks, SVMs, clustering, and anomaly detection.</p>
-        <a href="https://github.com/baharaks/Machine-Learning" target="_blank" rel="noopener">github.com/baharaks/Machine-Learning</a>
-      </div>
-      <div class="card">
-        <h3>C++ interview practice</h3>
-        <p>Practice problems and notes for C++ technical interviews.</p>
-        <a href="https://github.com/baharaks/CPP_interview" target="_blank" rel="noopener">github.com/baharaks/CPP_interview</a>
-      </div>
-    </div>
-  </section>
-
-  <footer>
-    <span>© 2026 Becky Soltanian</span>
-    <a href="https://github.com/baharaks" target="_blank" rel="noopener">github.com/baharaks</a>
-  </footer>
+<nav aria-label="Main">
+<a class="me" href="#top">Becky Soltanian</a>
+<ul>
+<li><a href="#about">About</a></li>
+<li><a href="#work">Work</a></li>
+<li><a href="#experience">Experience</a></li>
+<li><a href="#research">Research</a></li>
+<li><a href="#code">Code</a></li>
+<li><a href="#contact">Contact</a></li>
+</ul>
+</nav>
+<div class="hero">
+<div>
+<p class="role">Principal AI Engineer · Robot Learning and Autonomous-Vehicle Perception</p>
+<h1>Building robots and vehicles that <em>see, reason and act</em>.</h1>
+<p>I build and deploy vision-language-action (VLA) models for end-to-end off-road driving and arm manipulation, backed by ten years in LiDAR and camera perception and 15+ years in signal and image processing.</p>
+<div class="cta">
+<a class="btn pri" href="#experience">View experience</a>
+<a class="btn" href="#about">Learn more</a>
 </div>
+<div class="links">
+<a href="https://www.linkedin.com/in/baharaksoltanian/">LinkedIn</a>
+<a href="https://scholar.google.com/citations?user=OpIWuPMAAAAJ&amp;hl=en">Google Scholar</a>
+<a href="https://github.com/baharaks">GitHub</a>
+<a href="#contact">baharak.soltanian at gmail.com</a>
+</div>
+</div>
+<img class="scan" src="photo.jpg" width="800" height="800" alt="Portrait of Becky Soltanian">
+</div>
+</div>
+</header>
+
+<main class="wrap">
+
+<style>
+.about{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+.about p{max-width:66ch;margin:0 0 14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.card{background:var(--paper);border-radius:10px;padding:24px;border-top:4px solid var(--acc)}
+.card h3{font-size:20px;margin-bottom:8px}
+.card p{margin:0;color:var(--mute);font-size:16px}
+</style>
+<section id="about">
+<p class="eyebrow">About</p>
+<h2>Who I am</h2>
+<div class="about">
+<div>
+<p>I am a principal-level AI engineer and team lead based in the Bay Area. My work covers the full robot-learning loop: LiDAR and camera data pipelines, distribution-shift detection, synthetic data, sim-to-real evaluation and edge deployment on NVIDIA Jetson Orin.</p>
+<p>My range runs from sensor to product. I started with LiDAR algorithms at Velodyne, led the autonomous-driving stack at Byton, and led the team behind an HD-map-based Level-3 ADAS prototype at HERE Technologies, whose HD maps ship in BMW Personal Pilot. I have built and led AI teams of 3 to 20 engineers at four companies, and I hold a PhD in Signal and Image Processing.</p>
+</div>
+<div class="cards">
+<div class="card"><h3>Robot learning</h3><p>VLA models on OpenVLA, two-stage reasoning VLAs, diffusion action heads, imitation learning and chain-of-thought for robots.</p></div>
+<div class="card"><h3>Perception</h3><p>LiDAR–camera fusion, point-cloud networks, text-guided segmentation, detection and tracking, SLAM, localization and HD maps.</p></div>
+<div class="card"><h3>Edge deployment</h3><p>Compute-efficient models that run in real time on the vehicle or robot, trained with PyTorch and CUDA and deployed on Jetson Orin.</p></div>
+</div>
+</div>
+</section>
+
+<style>
+.work{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.proj{background:var(--paper);border-radius:10px;padding:26px;display:grid;gap:10px;align-content:start}
+.proj .at{font:700 13px/1 var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.proj h3{font-size:21px;line-height:1.2}
+.proj p{margin:0;font-size:16px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.tags span{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--ink)}
+</style>
+<section id="work">
+<p class="eyebrow">Selected work</p>
+<h2>Projects</h2>
+<div class="work">
+<article class="proj"><span class="at">Forterra</span><h3>Two-stage reasoning VLA for off-road driving</h3><p>A vision-language stage produces a scene-level plan, and a DiffusionDrive-style diffusion head generates ego trajectories conditioned on that plan and on sensor inputs. It outperformed the incumbent stack in closed-loop action quality while staying cheap enough to run on the vehicle.</p><div class="tags"><span>VLA</span><span>Diffusion</span><span>End-to-end driving</span></div></article>
+<article class="proj"><span class="at">Rapid Robotics</span><h3>Compute-efficient VLAs for arm manipulation</h3><p>Two models built on OpenVLA: lighter vision backbones in place of the fused DINOv2 + SigLIP encoders and fewer visual tokens, for real-time inference on Jetson Orin. Trained with chain-of-thought for robots on pick-and-place and bin-picking.</p><div class="tags"><span>OpenVLA</span><span>Jetson Orin</span><span>Sim-to-real</span></div></article>
+<article class="proj"><span class="at">HERE Technologies</span><h3>HD-map-based Level-3 ADAS prototype</h3><p>Led a team of 20 that designed and built the prototype, along with real-time perception and localization for autonomous robots and perception for dashcams.</p><div class="tags"><span>HD maps</span><span>ADAS</span><span>Localization</span></div></article>
+<article class="proj"><span class="at">The Sanborn Map Company</span><h3>AI mapping at sub-20 cm accuracy</h3><p>An AI workflow that produces HD maps with sub-20 cm accuracy, and a deep-learning + LLM method for georeferencing topological maps that earned 4th place (honorable mention) in the DARPA / USGS AI for Critical Mineral Assessment competition.</p><div class="tags"><span>Aerial LiDAR</span><span>LLM</span><span>DARPA / USGS</span></div></article>
+</div>
+</section>
+
+<style>
+.tl{display:grid;gap:0;border-left:2px solid var(--rule);margin-left:6px}
+.job{position:relative;padding:0 0 30px 26px}
+.job::before{content:"";position:absolute;left:-8px;top:8px;width:14px;height:14px;border-radius:50%;background:var(--acc);border:3px solid var(--bg)}
+.job h3{font-size:20px;line-height:1.25}
+.job h3 span{font-family:var(--body);font-weight:500;font-size:17px}
+.when{color:var(--mute);font-size:15px;font-variant-numeric:tabular-nums;margin:2px 0 8px}
+.job ul{margin:0;padding-left:20px;max-width:72ch}
+.job li{margin-bottom:5px}
+</style>
+<section id="experience">
+<p class="eyebrow">Career</p>
+<h2>Experience</h2>
+<div class="tl">
+<div class="job"><h3>Forterra <span>· Principal AI Engineer</span></h3><p class="when">Aug 2025 – Present · Mountain View, CA</p><ul>
+<li>Designed and built a two-stage reasoning VLA for end-to-end off-road autonomous driving.</li>
+<li>Built the LiDAR and camera annotation pipeline that feeds VLA training.</li>
+<li>Shipped a distribution-shift detection pipeline that flags out-of-domain scenes in field data, used to prioritize data collection and retraining.</li>
+<li>Built the team and owned the roadmap from architecture proposal to on-vehicle evaluation.</li></ul></div>
+<div class="job"><h3>Rapid Robotics <span>· Head of AI</span></h3><p class="when">Jun 2024 – May 2025 · Mountain View, CA</p><ul>
+<li>Led AI for a startup building AI-driven industrial arm robots; owned the perception and VLA roadmap.</li>
+<li>Built a text-guided segmentation VLM as the grounding module for object references in VLA instructions.</li>
+<li>Built a synthetic data pipeline with domain randomization and the sim-to-real evaluation harness.</li></ul></div>
+<div class="job"><h3>AiDash <span>· Principal AI/ML Engineer</span></h3><p class="when">Jun 2024 – Mar 2025</p><ul>
+<li>Designed image–LiDAR fusion for aerial data and an end-to-end Point Transformer pipeline for aerial LiDAR.</li></ul></div>
+<div class="job"><h3>Laetro <span>· Principal AI/ML Engineer (consultant)</span></h3><p class="when">Jan 2025 – Aug 2025</p><ul>
+<li>Federated learning with distillation and inverse distillation across clients; fine-tuned Phi-4, Llama 4 and Aria for agentic pipelines.</li></ul></div>
+<div class="job"><h3>Stealth-mode startup <span>· Co-founder</span></h3><p class="when">Nov 2023 – Jun 2024</p><ul>
+<li>Built a task-specific AI assistant combining computer vision and LLMs (RAG), and federated learning for collaborative robots.</li></ul></div>
+<div class="job"><h3>The Sanborn Map Company <span>· VP, R&amp;D / Applied AI</span></h3><p class="when">2022 – Nov 2023</p><ul>
+<li>Led the AI team; new methods saved the company several million dollars.</li>
+<li>Designed deep-learning workflows for information extraction from aerial and satellite imagery.</li></ul></div>
+<div class="job"><h3>HERE Technologies <span>· Principal AI/ML Engineer</span></h3><p class="when">2020 – 2022</p><ul>
+<li>Led a team of 20 on an HD-map-based Level-3 ADAS prototype.</li>
+<li>Built real-time perception and localization for autonomous robots.</li></ul></div>
+<div class="job"><h3>Stealth-mode startup <span>· Head of AI</span></h3><p class="when">Jun 2019 – 2020 · Santa Clara, CA</p><ul>
+<li>Built object detection, tracking and indoor SLAM; replaced a $20k LiDAR setup with a sub-$1k camera-based object-pose pipeline.</li></ul></div>
+<div class="job"><h3>Byton <span>· Tech Lead Manager, AI / Autonomous Driving</span></h3><p class="when">2017 – May 2019 · Santa Clara, CA</p><ul>
+<li>Grew the autonomous-driving software team to 15 engineers and led the end-to-end stack: HD map, localization, perception, prediction and planning.</li>
+<li>Invented an all-weather perception approach using a single sensor set and a perception-redundancy scheme for safety.</li></ul></div>
+<div class="job"><h3>DAQRI <span>· Lead Algorithm Engineer</span></h3><p class="when">2017 – 2018 · Sunnyvale, CA</p><ul>
+<li>Deep learning on LiDAR point clouds; developed a short-range FMCW LiDAR and localization for an AR headset.</li></ul></div>
+<div class="job"><h3>Velodyne LiDAR <span>· Algorithm Engineer</span></h3><p class="when">2016 – 2017 · Morgan Hill, CA</p><ul>
+<li>Algorithms for the VLP-32 and VLP-16, including the Long Shot algorithm that extends detection range beyond 200 m.</li>
+<li>Calibration procedures for the HDL-64, HDL-32, VLP-16 and VLP-32.</li></ul></div>
+</div>
+</section>
+
+<style>
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.box{background:var(--paper);border-radius:10px;padding:26px}
+.box h3{font-size:20px;margin-bottom:12px}
+.box ul{margin:0;padding-left:20px}
+.box li{margin-bottom:8px;font-size:16px}
+</style>
+<section id="research">
+<p class="eyebrow">Research</p>
+<h2>Publications, patents and education</h2>
+<div class="cols">
+<div class="box"><h3>Publications</h3><ul>
+<li>Two robot-learning manuscripts under review: IEEE Robotics and Automation Letters (RA-L) and Robotics: Science and Systems (RSS).</li>
+<li>Statistical signal processing for GNSS receivers: EURASIP Journal on Advances in Signal Processing, 2014 (highly accessed); Asilomar, 2013; NAVITEC, 2010.</li>
+<li>Wave-digital and LDI ladder filter synthesis: ISPA 2003 and 2007; ICECS 2008.</li></ul></div>
+<div class="box"><h3>Patents</h3><ul>
+<li>Hybrid user recognition for vehicle access and control (granted)</li>
+<li>Traffic blocking detection</li>
+<li>Hand-on-steering-wheel detection via conductive coil</li>
+<li>Vehicle intrusion detection using command pattern models</li>
+<li>Anomalous driving behavior detection</li>
+<li>Use of sound with autonomous driving</li></ul></div>
+<div class="box"><h3>Education and awards</h3><ul>
+<li>PhD, Signal and Image Processing, Tampere University of Technology, Finland. Visiting researcher at UC Irvine and Linköping University.</li>
+<li>MSc, Signal and Image Processing, Tampere University of Technology, Finland.</li>
+<li>4th place (honorable mention), DARPA / USGS AI for Critical Mineral Assessment Competition, 2022. Team lead at Sanborn.</li></ul></div>
+</div>
+</section>
+
+<style>
+.code{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 28px}
+.code li{display:grid;gap:2px;padding:14px 0;border-top:1px solid var(--rule)}
+.code a{font:700 18px/1.3 var(--disp);color:var(--acc);text-decoration:none}
+.code a:hover{text-decoration:underline}
+.code span{color:var(--mute);font-size:16px}
+</style>
+<section id="code">
+<p class="eyebrow">Open source</p>
+<h2>Code on GitHub</h2>
+<ul class="code">
+<li><a href="https://github.com/baharaks/SAM_transfer_learning">Solar panel segmentation with SAM</a><span>Fine-tunes Meta's Segment Anything Model on solar panel imagery for segmentation and defect detection.</span></li>
+<li><a href="https://github.com/baharaks/pizza_keypoint_detection">Pizza keypoint detection</a><span>A PyTorch training framework for keypoint detection, with early stopping and evaluation.</span></li>
+<li><a href="https://github.com/baharaks/denoise_gan">Image denoising GAN</a><span>A generator and discriminator trained adversarially to remove noise from images.</span></li>
+<li><a href="https://github.com/baharaks/roof_top_classification">Rooftop classification</a><span>Classifies rooftops from overhead imagery.</span></li>
+<li><a href="https://github.com/baharaks/tinybert_qlora">TinyBERT with QLoRA</a><span>Fine-tunes TinyBERT with quantized low-rank adaptation through PEFT.</span></li>
+<li><a href="https://github.com/baharaks/interview-question-for-perception">Perception interview questions</a><span>Notebooks working through interview questions for perception and computer vision roles.</span></li>
+<li><a href="https://github.com/baharaks/ICA_Audio">Cocktail party problem</a><span>Separates two mixed microphone recordings into their original voices.</span></li>
+</ul>
+</section>
+
+<style>
+.contact{background:var(--band);color:#fff;border-radius:14px;padding:clamp(28px,5vw,52px);display:grid;gap:14px}
+.contact h2{margin:0}
+.contact p{margin:0;color:#cfd6ea;max-width:60ch}
+.contact .mail{font:700 clamp(18px,2.6vw,26px)/1.3 var(--disp);color:#fff;overflow-wrap:anywhere}
+footer{padding:36px 0 48px;color:var(--mute);font-size:15px}
+</style>
+<section id="contact">
+<div class="contact">
+<h2>Get in touch</h2>
+<p>I am open to principal and lead roles in robot learning, VLA models and autonomous-vehicle perception.</p>
+<span class="mail">baharak.soltanian at gmail.com</span>
+<p><a href="https://www.linkedin.com/in/baharaksoltanian/">LinkedIn</a> · <a href="https://scholar.google.com/citations?user=OpIWuPMAAAAJ&amp;hl=en">Google Scholar</a> · <a href="https://github.com/baharaks">GitHub</a> · Bay Area, CA</p>
+</div>
+</section>
+
+<footer>© 2026 Baharak (Becky) Soltanian</footer>
+</main>
+
+
 </body>
 </html>
