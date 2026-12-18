@@ -248,6 +248,29 @@ nav ul a:hover{color:#fff}
 </section>
 
 <style>
+.walk{background:var(--paper);border-radius:14px;padding:clamp(24px,4vw,40px);display:grid;gap:20px}
+.walk p{margin:0;max-width:66ch}
+.wstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px 24px}
+.wstats b{display:block;font:900 clamp(26px,3.2vw,36px)/1.1 var(--disp);font-variant-numeric:tabular-nums}
+.wstats span{color:var(--mute);font-size:15px}
+.walk a{font-weight:700;color:var(--acc);text-decoration:none;justify-self:start}
+.walk a:hover{text-decoration:underline}
+</style>
+<section id="walking">
+<p class="eyebrow">Beyond work</p>
+<h2>Walking 10,000 steps a day</h2>
+<div class="walk">
+<p>At the end of 2024 I started walking every day, aiming for about 10,000 steps. I track it here as weekly averages.</p>
+<div class="wstats">
+<div><b id="w-year">9,068</b><span id="w-yl">steps a day, 2026 average</span></div>
+<div><b id="w-all">8,140</b><span>steps a day since December 2024</span></div>
+<div><b id="w-total">6.0M</b><span>steps in total</span></div>
+</div>
+<a href="walking.html">See the week-by-week chart</a>
+</div>
+</section>
+
+<style>
 .cv{background:var(--paper);border-radius:14px;padding:clamp(24px,4vw,40px);display:flex;flex-wrap:wrap;gap:18px 32px;align-items:center;justify-content:space-between;border-left:4px solid var(--acc)}
 .cv h2{margin:0 0 6px}
 .cv p{margin:0;color:var(--mute);max-width:52ch}
@@ -281,5 +304,9 @@ footer{padding:36px 0 48px;color:var(--mute);font-size:15px}
 </main>
 
 
+<script>
+fetch("walking.json").then(r=>r.json()).then(d=>{const W=d.weeks,v=W.map(w=>w[1]),f=n=>Math.round(n).toLocaleString("en-US"),a=x=>x.reduce((p,q)=>p+q,0)/x.length,y=W[W.length-1][0].slice(0,4),$=i=>document.getElementById(i);
+$("w-year").textContent=f(a(W.filter(w=>w[0].slice(0,4)===y).map(w=>w[1])));$("w-yl").textContent="steps a day, "+y+" average";$("w-all").textContent=f(a(v));$("w-total").textContent=(v.reduce((p,q)=>p+q,0)*7/1e6).toFixed(1)+"M"}).catch(()=>{});
+</script>
 </body>
 </html>

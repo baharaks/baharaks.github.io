@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Walking log</title>
+<meta name="claude:search" content="A walking log on a personal website: average daily steps for each week since December 2024, measured against a goal of 10,000 steps a day. Shows headline figures, a weekly bar chart with a goal line and hover details, and the same numbers as a table. Navy and crimson, light and dark.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;900&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: navy title band, headline tiles, then one wide weekly bar chart; bars are one blue, the goal line is ink. */
+:root{--bg:#f1f3f8;--paper:#fff;--ink:#10162a;--mute:#566079;--rule:#d5dae6;--band:#0b1f4b;--acc:#d10f58;--bar:#3557b7;--barhi:#16306e;
+--disp:"Red Hat Display",system-ui,sans-serif;--body:"Red Hat Text",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#070f26;--paper:#0f1a3a;--ink:#e8ebf5;--mute:#9aa3bd;--rule:#24305a;--acc:#ff4f8f;--bar:#7f9cf5;--barhi:#c3d1ff}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#070f26;--paper:#0f1a3a;--ink:#e8ebf5;--mute:#9aa3bd;--rule:#24305a;--acc:#ff4f8f;--bar:#7f9cf5;--barhi:#c3d1ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--body);overflow-x:clip}
+h1,h2{font-family:var(--disp);text-wrap:balance;margin:0}
+a{color:var(--acc)}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:4px}
+.in{max-width:1080px;margin:0 auto;padding:0 max(5vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:#fff;padding:22px 0 clamp(32px,5vw,56px)}
+.top a{color:#cfd6ea;text-decoration:none;font-weight:500}
+.top a:hover{color:#fff}
+.kind{font:700 14px/1 var(--disp);letter-spacing:.12em;text-transform:uppercase;color:#ff9dc0;margin:clamp(28px,4vw,48px) 0 12px}
+.top h1{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:900}
+.top p.sub{color:#cfd6ea;max-width:62ch;margin:14px 0 0}
+</style>
+<header class="top"><div class="in">
+<a href="index.html#walking">← Becky Soltanian</a>
+<p class="kind">Beyond work</p>
+<h1>Walking log</h1>
+<p class="sub">At the end of 2024 I started walking every day, aiming for about 10,000 steps. This page tracks how that is going, as the average steps per day for each week.</p>
+</div></header>
+
+<main class="in">
+
+<style>
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:28px 0}
+.tile{background:var(--paper);border-radius:10px;padding:20px 22px}
+.tile b{display:block;font:900 clamp(28px,3.4vw,38px)/1.1 var(--disp);font-variant-numeric:tabular-nums}
+.tile span{color:var(--mute);font-size:15px}
+</style>
+<div class="tiles">
+<div class="tile"><b id="t-year">9,068</b><span id="l-year">steps a day, 2026 average</span></div>
+<div class="tile"><b id="t-all">8,140</b><span>steps a day since December 2024</span></div>
+<div class="tile"><b id="t-total">6.0M</b><span>steps in total</span></div>
+<div class="tile"><b id="t-best">12,656</b><span>steps a day in the best week</span></div>
+</div>
+
+<style>
+.chart{background:var(--paper);border-radius:10px;padding:22px}
+.chart h2{font-size:21px;margin-bottom:4px}
+.chart .note{color:var(--mute);font-size:15px;margin:0 0 12px}
+.scroll{overflow-x:auto;position:relative}
+svg{display:block;min-width:760px;width:100%;height:auto;font-family:var(--body)}
+.bar{fill:var(--bar)}
+.hit{fill:transparent;cursor:default}
+.hit:hover+.bar,.bar.on{fill:var(--barhi)}
+.grid{stroke:var(--rule);stroke-width:1}
+.goal{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 4}
+.ax{fill:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
+.gl{fill:var(--ink);font-size:12px;font-weight:700}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.35;padding:8px 10px;border-radius:6px;white-space:nowrap;display:none;font-variant-numeric:tabular-nums}
+details{margin:18px 0 0}
+summary{cursor:pointer;font-weight:700;padding:8px 0}
+.tw{overflow-x:auto;max-height:420px;overflow-y:auto}
+table{border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 18px 6px 0;border-bottom:1px solid var(--rule)}
+td:last-child,th:last-child{text-align:right;padding-right:0}
+footer{padding:32px 0 48px;color:var(--mute);font-size:15px}
+</style>
+<section class="chart">
+<h2>Average steps per day, by week</h2>
+<p class="note" id="range">Each bar is one week, Monday to Sunday. The dashed line is the 10,000-step goal.</p>
+<div class="scroll" id="scroll"><svg id="svg" viewBox="0 0 1000 380" role="img" aria-label="Bar chart of average daily steps for each week since December 2024, with a goal line at 10,000 steps"></svg><div id="tip"></div></div>
+<details><summary>Show the numbers as a table</summary><div class="tw"><table id="tbl"><thead><tr><th>Week starting</th><th>Average steps a day</th></tr></thead><tbody></tbody></table></div></details>
+</section>
+
+<footer>Step counts come from my Apple Watch and iPhone. Weeks are shown only once they are complete. © 2026 Baharak (Becky) Soltanian</footer>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i),nf=n=>Math.round(n).toLocaleString("en-US");
+const mon=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const day=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(Date.UTC(y,m-1,d))};
+const lab=s=>{const t=day(s);return mon[t.getUTCMonth()]+" "+t.getUTCDate()+", "+t.getUTCFullYear()};
+function draw(data){
+  const W=data.weeks,goal=data.goal||10000,v=W.map(w=>w[1]);
+  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  const yr=W[W.length-1][0].slice(0,4),thisYr=W.filter(w=>w[0].slice(0,4)===yr).map(w=>w[1]);
+  $("t-year").textContent=nf(avg(thisYr));$("l-year").textContent="steps a day, "+yr+" average";
+  $("t-all").textContent=nf(avg(v));
+  $("t-total").textContent=(v.reduce((x,y)=>x+y,0)*7/1e6).toFixed(1)+"M";
+  $("t-best").textContent=nf(Math.max(...v));
+  const last=day(W[W.length-1][0]);last.setUTCDate(last.getUTCDate()+6);
+  $("range").textContent="Each bar is one week, Monday to Sunday, from "+lab(W[0][0])+" to "+mon[last.getUTCMonth()]+" "+last.getUTCDate()+", "+last.getUTCFullYear()+". The dashed line is the 10,000-step goal.";
+  const L=52,R=14,T=18,B=40,PW=1000-L-R,PH=380-T-B,top=Math.ceil(Math.max(goal,...v)/2000)*2000;
+  const y=n=>T+PH-PH*n/top,step=PW/W.length,bw=Math.max(2,step-2);
+  let s="";
+  for(let g=0;g<=top;g+=2000)s+=`<line class="grid" x1="${L}" x2="${1000-R}" y1="${y(g)}" y2="${y(g)}"/><text class="ax" x="${L-8}" y="${y(g)+4}" text-anchor="end">${nf(g)}</text>`;
+  W.forEach((w,i)=>{
+    const x=L+i*step+1,h=PH*w[1]/top,t=day(w[0]);
+    if(t.getUTCDate()<=7&&t.getUTCMonth()%3===0)s+=`<text class="ax" x="${x}" y="${T+PH+18}">${mon[t.getUTCMonth()]}${t.getUTCMonth()===0||i<5?" "+t.getUTCFullYear():""}</text><line class="grid" x1="${x-1}" x2="${x-1}" y1="${T+PH}" y2="${T+PH+6}"/>`;
+    s+=`<rect class="hit" data-i="${i}" x="${L+i*step}" y="${T}" width="${step}" height="${PH}"/><rect class="bar" id="b${i}" x="${x}" y="${y(w[1])}" width="${bw}" height="${h}" rx="${Math.min(2,bw/2)}"/>`;
+  });
+  s+=`<line class="goal" x1="${L}" x2="${1000-R}" y1="${y(goal)}" y2="${y(goal)}"/><text class="gl" x="${L+6}" y="${y(goal)-6}">Goal: ${nf(goal)}</text>`;
+  $("svg").innerHTML=s;
+  $("tbl").tBodies[0].innerHTML=W.slice().reverse().map(w=>`<tr><td>${lab(w[0])}</td><td>${nf(w[1])}</td></tr>`).join("");
+  const tip=$("tip"),sc=$("scroll");
+  $("svg").addEventListener("pointermove",e=>{
+    const r=e.target.closest(".hit");if(!r){tip.style.display="none";return}
+    const w=W[+r.dataset.i],d=w[1]-goal;
+    tip.innerHTML="Week of "+lab(w[0])+"<br><b>"+nf(w[1])+"</b> steps a day ("+(d>=0?"+":"−")+nf(Math.abs(d))+" vs goal)";
+    tip.style.display="block";
+    const b=sc.getBoundingClientRect(),px=e.clientX-b.left+sc.scrollLeft,py=e.clientY-b.top;
+    tip.style.left=Math.min(px+14,sc.scrollWidth-tip.offsetWidth-4)+"px";tip.style.top=Math.max(4,py-56)+"px";
+  });
+  $("svg").addEventListener("pointerleave",()=>tip.style.display="none");
+}
+fetch("walking.json").then(r=>r.json()).then(draw).catch(()=>{$("range").textContent="The step data could not be loaded. Reload the page to try again."});
+}
+</script>
+</body>
+</html>
