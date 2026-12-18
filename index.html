@@ -57,6 +57,7 @@ nav ul a:hover{color:#fff}
 <li><a href="#work">Work</a></li>
 <li><a href="#experience">Experience</a></li>
 <li><a href="#research">Research</a></li>
+<li><a href="#writing">Writing</a></li>
 <li><a href="#code">Code</a></li>
 <li><a href="#contact">Contact</a></li>
 </ul>
@@ -202,6 +203,25 @@ nav ul a:hover{color:#fff}
 <li>PhD, Signal and Image Processing, Tampere University of Technology, Finland. Visiting researcher at UC Irvine and Linköping University.</li>
 <li>MSc, Signal and Image Processing, Tampere University of Technology, Finland.</li>
 <li>4th place (honorable mention), DARPA / USGS AI for Critical Mineral Assessment Competition, 2022. Team lead at Sanborn.</li></ul></div>
+</div>
+</section>
+
+<style>
+.papers{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+.paper{background:var(--paper);border-radius:10px;padding:26px;border-left:4px solid var(--acc);display:grid;gap:10px;align-content:start}
+.paper .at{font:700 13px/1 var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.paper h3{font-size:21px;line-height:1.2}
+.paper p{margin:0;font-size:16px;max-width:66ch}
+.paper .read{font-weight:700;color:var(--acc);text-decoration:none;justify-self:start}
+.paper .read:hover{text-decoration:underline}
+.lead{max-width:66ch;margin:-8px 0 22px;color:var(--mute)}
+</style>
+<section id="writing">
+<p class="eyebrow">Writing</p>
+<h2>Self-study papers</h2>
+<p class="lead">Long-form write-ups I produce while studying a research area: a survey of the papers, the open objections, and a study plan. They are not peer-reviewed.</p>
+<div class="papers">
+<article class="paper"><span class="at">Self-study paper · December 2026</span><h3>JEPA and LeJEPA: a self-study paper</h3><p>A survey of Joint-Embedding Predictive Architectures: why predicting embeddings instead of pixels works, how I-JEPA, V-JEPA and V-JEPA 2 scaled the idea from images to video and robot planning, what LeJEPA's SIGReg regularizer changes, the objections raised since, and a six-session study plan with exercises.</p><div class="tags"><span>JEPA</span><span>Self-supervised learning</span><span>World models</span></div><a class="read" href="https://claude.ai/artifact/5Q7um22j2RbR6vC8Ph9o5c">Read the paper</a></article>
 </div>
 </section>
 
