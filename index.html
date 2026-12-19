@@ -68,7 +68,7 @@ nav ul a:hover{color:#fff}
 <div>
 <p class="role">Principal AI Engineer · Robot Learning and Autonomous-Vehicle Perception</p>
 <h1>Building robots and vehicles that <em>see, reason and act</em>.</h1>
-<p>I build and deploy vision-language-action (VLA) models for end-to-end off-road driving and arm manipulation, backed by ten years in LiDAR and camera perception and 15+ years in signal and image processing.</p>
+<p>I build vision-language-action (VLA) models for end-to-end off-road driving and arm manipulation, backed by ten years in LiDAR and camera perception and 15+ years in signal and image processing.</p>
 <div class="cta">
 <a class="btn pri" href="#experience">View experience</a>
 <a class="btn" href="Baharak_Becky_Soltanian_Resume.pdf?v=3" download>Download resume</a>
@@ -106,7 +106,7 @@ nav ul a:hover{color:#fff}
 <div class="cards">
 <div class="card"><h3>Robot learning</h3><p>VLA models on OpenVLA, two-stage reasoning VLAs, diffusion action heads, imitation learning and chain-of-thought for robots.</p></div>
 <div class="card"><h3>Perception</h3><p>LiDAR–camera fusion, point-cloud networks, text-guided segmentation, detection and tracking, SLAM, localization and HD maps.</p></div>
-<div class="card"><h3>Edge deployment</h3><p>Compute-efficient models that run in real time on the vehicle or robot, trained with PyTorch and CUDA and deployed on Jetson Orin.</p></div>
+<div class="card"><h3>Edge deployment</h3><p>Compute-efficient models built to run in real time on a robot or vehicle, trained with PyTorch and CUDA, with real-time inference on Jetson Orin.</p></div>
 </div>
 </div>
 </section>
@@ -124,7 +124,7 @@ nav ul a:hover{color:#fff}
 <p class="eyebrow">Selected work</p>
 <h2>Projects</h2>
 <div class="work">
-<article class="proj"><span class="at">Forterra</span><h3>Two-stage reasoning VLA for off-road driving</h3><p>A vision-language stage produces a scene-level plan, and a DiffusionDrive-style diffusion head generates ego trajectories conditioned on that plan and on sensor inputs. It outperformed the incumbent stack in closed-loop action quality while staying cheap enough to run on the vehicle.</p><div class="tags"><span>VLA</span><span>Diffusion</span><span>End-to-end driving</span></div></article>
+<article class="proj"><span class="at">Forterra</span><h3>Two-stage reasoning VLA for off-road driving</h3><p>A vision-language stage produces a scene-level plan, and a DiffusionDrive-style diffusion head generates ego trajectories conditioned on that plan and on sensor inputs. It outperformed the incumbent stack in closed-loop evaluation and is compute-efficient enough to be a candidate for on-vehicle deployment.</p><div class="tags"><span>VLA</span><span>Diffusion</span><span>End-to-end driving</span></div></article>
 <article class="proj"><span class="at">Rapid Robotics</span><h3>Compute-efficient VLAs for arm manipulation</h3><p>Two models built on OpenVLA: lighter vision backbones in place of the fused DINOv2 + SigLIP encoders and fewer visual tokens, for real-time inference on Jetson Orin. Trained with chain-of-thought for robots on pick-and-place and bin-picking.</p><div class="tags"><span>OpenVLA</span><span>Jetson Orin</span><span>Sim-to-real</span></div></article>
 <article class="proj"><span class="at">HERE Technologies</span><h3>HD-map-based Level-3 ADAS prototype</h3><p>Led a team of 20 that designed and built the prototype, along with real-time perception and localization for autonomous robots and perception for dashcams.</p><div class="tags"><span>HD maps</span><span>ADAS</span><span>Localization</span></div></article>
 <article class="proj"><span class="at">The Sanborn Map Company</span><h3>AI mapping at sub-20 cm accuracy</h3><p>An AI workflow that produces HD maps with sub-20 cm accuracy, and a deep-learning + LLM method for georeferencing topological maps that earned 4th place (honorable mention) in the DARPA / USGS AI for Critical Mineral Assessment competition.</p><div class="tags"><span>Aerial LiDAR</span><span>LLM</span><span>DARPA / USGS</span></div></article>
@@ -149,7 +149,7 @@ nav ul a:hover{color:#fff}
 <li>Designed and built a two-stage reasoning VLA for end-to-end off-road autonomous driving.</li>
 <li>Built the LiDAR and camera annotation pipeline that feeds VLA training.</li>
 <li>Shipped a distribution-shift detection pipeline that flags out-of-domain scenes in field data, used to prioritize data collection and retraining.</li>
-<li>Built the team and owned the roadmap from architecture proposal to on-vehicle evaluation.</li></ul></div>
+<li>Built a team of 10 and owned the roadmap from architecture proposal through closed-loop evaluation, with on-vehicle deployment as the next step.</li></ul></div>
 <div class="job"><h3>Rapid Robotics <span>· Head of AI</span></h3><p class="when">Jun 2024 – May 2025 · Mountain View, CA</p><ul>
 <li>Led AI for a startup building AI-driven industrial arm robots; owned the perception and VLA roadmap.</li>
 <li>Built a text-guided segmentation VLM as the grounding module for object references in VLA instructions.</li>
